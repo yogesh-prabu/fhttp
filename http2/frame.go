@@ -1056,6 +1056,9 @@ type HeadersFrameParam struct {
 	// Priority, if non-zero, includes stream priority information
 	// in the HEADER frame.
 	Priority PriorityParam
+
+	// HasPriority includes priority information even when Priority is all zero.
+	HasPriority bool
 }
 
 // WriteHeaders writes a single HEADERS frame.
@@ -1080,14 +1083,14 @@ func (f *Framer) WriteHeaders(p HeadersFrameParam) error {
 	if p.EndHeaders {
 		flags |= FlagHeadersEndHeaders
 	}
-	if !p.Priority.IsZero() {
+	if p.HasPriority || !p.Priority.IsZero() {
 		flags |= FlagHeadersPriority
 	}
 	f.startWrite(FrameHeaders, flags, p.StreamID)
 	if p.PadLength != 0 {
 		f.writeByte(p.PadLength)
 	}
-	if !p.Priority.IsZero() {
+	if p.HasPriority || !p.Priority.IsZero() {
 		v := p.Priority.StreamDep
 		if !validStreamIDOrZero(v) && !f.AllowIllegalWrites {
 			return errDepStreamID

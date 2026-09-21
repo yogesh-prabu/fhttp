@@ -1,2 +1,5 @@
 *.txt
 .idea
+
+# Tests remain local and must not be published.
+*_test.go
