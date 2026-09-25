@@ -1581,7 +1581,11 @@ func (t *Transport) dialConn(ctx context.Context, cm connectMethod) (pconn *pers
 		if err != nil {
 			return nil, wrapErr(err)
 		}
-		if tc, ok := pconn.conn.(*tls.Conn); ok {
+		type tlsHandshaker interface {
+			Handshake() error
+			ConnectionState() tls.ConnectionState
+		}
+		if tc, ok := pconn.conn.(tlsHandshaker); ok {
 			// Handshake here, in case DialTLS didn't. TLSNextProto below
 			// depends on it for knowing the connection state.
 			if trace != nil && trace.TLSHandshakeStart != nil {

@@ -76,7 +76,7 @@ func (p *clientConnPool) shouldTraceGetConn(st clientConnIdleState) bool {
 }
 
 func (p *clientConnPool) getClientConn(req *http.Request, addr string, dialOnMiss bool) (*ClientConn, error) {
-	if isConnectionCloseRequest(req) && dialOnMiss {
+	if (isConnectionCloseRequest(req) || p.t.disableKeepAlives()) && dialOnMiss {
 		// It gets its own connection.
 		traceGetConn(req, addr)
 		const singleUse = true

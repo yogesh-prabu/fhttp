@@ -91,6 +91,10 @@ type Transport struct {
 	// uncompressed.
 	DisableCompression bool
 
+	// DisableKeepAlives, if true, prevents reuse of TCP connections between
+	// different HTTP requests.
+	DisableKeepAlives bool
+
 	HeaderPriority        *PriorityParam
 	EnableRFC9218Priority bool
 	HeaderTableSize       uint32 // if nil, will use global initialHeaderTableSize
@@ -741,7 +745,7 @@ func (t *Transport) dialTLSDefault(network, addr string, cfg *tls.Config) (net.C
 // disableKeepAlives reports whether connections should be closed as
 // soon as possible after handling the first request.
 func (t *Transport) disableKeepAlives() bool {
-	return t.t1 != nil && t.t1.DisableKeepAlives
+	return t.DisableKeepAlives || (t.t1 != nil && t.t1.DisableKeepAlives)
 }
 
 func (t *Transport) expectContinueTimeout() time.Duration {
